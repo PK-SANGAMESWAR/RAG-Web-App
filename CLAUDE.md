@@ -1,7 +1,7 @@
 # CLAUDE.md — working notes for an AI assistant in this repo
 
 ## What this project is
-A local RAG agent (Flask + Claude + Chroma) where chunking strategy,
+A local RAG agent (Flask + Groq + Chroma) where chunking strategy,
 retrieval strategy, and system prompt are all swappable via `config.py`,
 and an eval harness in `eval/` determines empirically which combination
 performs best on the owner's real documents before that combination
@@ -21,11 +21,11 @@ component breakdown. Read both before making structural changes.
   over them without special-casing.
 - No cloud vector DB, no hosted embedding API. Embeddings and vector
   storage stay local (sentence-transformers + Chroma) so the only required
-  secret is `ANTHROPIC_API_KEY`.
+  secret is `GROQ_API_KEY`.
 - Don't write API keys or secrets into any file that gets committed —
   read from an environment variable. If `.env` file creation is blocked
   by a permission gate, fall back to documenting `export
-  ANTHROPIC_API_KEY=...` in the README instead of finding a workaround.
+  GROQ_API_KEY=...` in the README instead of finding a workaround.
 - This is a single-user local tool — don't add auth, multi-tenancy, or a
   database beyond Chroma unless explicitly asked.
 
@@ -38,20 +38,23 @@ component breakdown. Read both before making structural changes.
 
 ## Key design decisions (don't relitigate without reason)
 - Chunking, retrieval, and prompt variants are compared via
-  Claude-as-judge + retrieval hit-rate, not vibes. If quality seems off,
+  LLM-as-judge + retrieval hit-rate, not vibes. If quality seems off,
   the fix is "add a test question to `eval/test_set.json` and re-run the
   grid," not "just change the default."
 - `search_documents` is a client-side tool the agent calls explicitly —
   it is not injected into every prompt automatically. This is what makes
   the agent "decide" between docs and web rather than always doing RAG.
-- `web_search` is Anthropic's native server tool
-  (`web_search_20250305`). Don't reimplement web search with a scraper or
-  third-party search API — the server tool already handles search +
-  citations.
-- Conversation history for `/api/chat` must be passed back to the API
-  unmodified when it contains `web_search_tool_result` blocks —
-  `encrypted_content` must round-trip exactly or the API will reject the
-  next turn.
+- `web_search` is a thin client-side tool that delegates the query to
+  Groq's `groq/compound-mini`, whose web search runs server-side at Groq.
+  Don't reimplement web search with a scraper or third-party search API.
+  Don't try to attach Groq's built-in `web_search`/`browser_search` tool to
+  the main agent call either — those only run on the compound systems,
+  which can't also host the custom `search_documents` tool.
+- Conversation history for `/api/chat` must round-trip in Groq
+  (OpenAI-style) format: every assistant turn that made tool calls keeps
+  its `tool_calls` array, immediately followed by one
+  `{"role": "tool", "tool_call_id": ...}` message per call. Drop or reorder
+  those and the API will reject the next turn.
 
 ## When extending this repo
 - New chunking strategy: add a function in `ingest.py` (or split into

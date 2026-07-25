@@ -1,7 +1,7 @@
 # Architecture
 
 ## Overview
-Flask backend + local vector store + Claude agent with two tools
+Flask backend + local vector store + Groq agent with two tools
 (`search_documents`, `web_search`) + a config-driven pipeline + an offline
 eval harness that picks the pipeline config the live app uses.
 
@@ -42,17 +42,26 @@ A few candidate system prompts, differing in:
 - how strictly they require citations
 
 ### 4. Agent loop (`agent.py`)
-Calls the Claude Messages API with two tools:
-- `search_documents` (client-side tool): input `{query}`, executes
-  `retrieval.retrieve()` against the active Chroma collection, returns
-  matched chunks + sources as the tool result.
-- `web_search` (Anthropic server tool, `web_search_20250305`): resolved by
-  the API itself; results come back with citations already attached.
+Calls the Groq chat completions API (`config.GROQ_MODEL`) with two
+client-side function tools:
+- `search_documents`: input `{query}`, executes `retrieval.retrieve()`
+  against the active Chroma collection, returns matched chunks + sources as
+  the tool result.
+- `web_search`: input `{query}`, delegates to `groq/compound-mini`
+  (`config.GROQ_WEB_SEARCH_MODEL`), whose built-in web search runs
+  server-side at Groq. Returns that model's synthesized answer plus the
+  result URLs (read off `message.executed_tools[*].search_results`), which
+  also become the turn's `sources`.
 
-Loop: send message with both tools available -> if `stop_reason ==
-"tool_use"`, resolve any `search_documents` calls locally, append tool
-results, re-send (server tool results are already resolved and just get
-echoed back) -> repeat until the model returns a final text answer.
+Both tools are client-side because Groq's server-side search tools only run
+on the compound systems, and those can't simultaneously host a custom tool
+like `search_documents`. Delegating keeps search server-side at Groq
+instead of reimplementing it.
+
+Loop: send message with both tools available -> if the response has
+`tool_calls`, execute each one and append a `{"role": "tool",
+"tool_call_id": ...}` message -> re-send -> repeat until the model returns a
+message with no tool calls.
 
 ### 5. Config (`config.py`)
 Single source of truth for which chunking strategy, retrieval strategy, k,
@@ -67,7 +76,7 @@ the live app reads whatever the eval harness determined to be the winner.
   Chroma collection, run every test question through retrieval + agent
   with that combo, score:
   - retrieval hit-rate: did the expected source chunk appear in top-k?
-  - answer quality: Claude-as-judge compares the agent's answer to the
+  - answer quality: LLM-as-judge (Groq) compares the agent's answer to the
     expected answer, scores 1-5 with justification.
   - writes one row per combo to `results.csv`.
 - Owner reviews `results.csv`, winning combo gets set as the default in

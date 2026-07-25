@@ -11,15 +11,16 @@ You have two tools available:
 - search_documents: searches the user's personal document corpus (uploaded
   papers/files). Use this first for any question that could plausibly be
   answered from the user's own documents.
-- web_search: searches the live web. Use this when the question needs
-  current information, isn't covered by the documents, or when
-  search_documents returns nothing relevant.
+- web_search: searches the live web and returns a synthesized answer plus
+  the source URLs. Use this when the question needs current information,
+  isn't covered by the documents, or when search_documents returns nothing
+  relevant.
 
 You may call both tools in the same turn if a question needs both. Always
 cite your sources: for document excerpts, cite the source filename in
-brackets, e.g. [PowerGNN.pdf]. For web results, cite normally using the
-citations the tool provides. If neither source answers the question, say
-so explicitly instead of guessing.
+brackets, e.g. [PowerGNN.pdf]. For web results, cite the URL the
+web_search tool returned. If neither source answers the question, say so
+explicitly instead of guessing.
 """
 
 PROMPT_VARIANTS = {
@@ -52,4 +53,4 @@ PROMPT_VARIANTS = {
 
 def get_system_prompt(variant: str = None) -> str:
     from config import PROMPT_VARIANT
-    return
+    return PROMPT_VARIANTS[variant or PROMPT_VARIANT]
