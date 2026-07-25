@@ -1,0 +1,162 @@
+[
+    {
+      "question": "What problem does TIME-LLM aim to solve?",
+      "ground_truth": "TIME-LLM adapts frozen large language models for general time series forecasting through model reprogramming."
+    },
+    {
+      "question": "Why does TIME-LLM use model reprogramming instead of fine-tuning the backbone LLM?",
+      "ground_truth": "It preserves the pretrained language model while adapting time series into representations that the frozen model can process efficiently."
+    },
+    {
+      "question": "What is Prompt-as-Prefix (PaP) in TIME-LLM?",
+      "ground_truth": "Prompt-as-Prefix augments the input with natural language context and task instructions to guide the language model."
+    },
+    {
+      "question": "What preprocessing method is applied before patching in TIME-LLM?",
+      "ground_truth": "Reversible Instance Normalization (RevIN)."
+    },
+    {
+      "question": "How are time series represented before entering the frozen language model in TIME-LLM?",
+      "ground_truth": "They are converted into text prototype representations through patch reprogramming."
+    },
+    {
+      "question": "What learning scenarios does TIME-LLM demonstrate strong performance in?",
+      "ground_truth": "Few-shot, zero-shot, and supervised forecasting."
+    },
+    {
+      "question": "Why are patches used in TIME-LLM?",
+      "ground_truth": "Patches preserve local temporal information while reducing sequence length."
+    },
+    {
+      "question": "What is the final output of TIME-LLM?",
+      "ground_truth": "Forecasted future values of the input time series."
+    },
+    {
+      "question": "What benchmark does PowerGNN use for evaluation?",
+      "ground_truth": "The NREL 118-bus power system."
+    },
+    {
+      "question": "What graph convolution method is used in PowerGNN?",
+      "ground_truth": "GraphSAGE."
+    },
+    {
+      "question": "Which recurrent architecture is combined with GraphSAGE in PowerGNN?",
+      "ground_truth": "Gated Recurrent Units (GRUs)."
+    },
+    {
+      "question": "What node features are used in PowerGNN?",
+      "ground_truth": "Voltage magnitude, voltage angle, active power injection, and reactive power injection."
+    },
+    {
+      "question": "What edge features are used in PowerGNN?",
+      "ground_truth": "Power flow from both ends and line loading percentage."
+    },
+    {
+      "question": "Why are graph neural networks suitable for electricity grids according to PowerGNN?",
+      "ground_truth": "Because electricity grids naturally form graphs with buses as nodes and transmission lines as edges."
+    },
+    {
+      "question": "What prediction task does PowerGNN perform?",
+      "ground_truth": "Power system state prediction under high renewable energy penetration."
+    },
+    {
+      "question": "What two neural network components capture spatial and temporal dependencies in PowerGNN?",
+      "ground_truth": "GraphSAGE captures spatial relationships and GRUs capture temporal dynamics."
+    },
+    {
+      "question": "What is the main goal of the heterogeneous multi-task learning model?",
+      "ground_truth": "To simultaneously detect, locate, classify, and estimate characteristics of power system faults."
+    },
+    {
+      "question": "How many tasks are jointly learned by the heterogeneous GNN?",
+      "ground_truth": "Five tasks."
+    },
+    {
+      "question": "Name the five tasks performed by the heterogeneous GNN.",
+      "ground_truth": "Fault detection, fault localization, fault classification, fault resistance estimation, and fault current estimation."
+    },
+    {
+      "question": "Which IEEE feeder is used in the heterogeneous GNN paper?",
+      "ground_truth": "IEEE-123 node feeder."
+    },
+    {
+      "question": "Which measurements are used as the primary input features in the heterogeneous GNN?",
+      "ground_truth": "Voltage phasor measurements."
+    },
+    {
+      "question": "Why is the proposed model called heterogeneous multi-task learning?",
+      "ground_truth": "Because it performs both regression and classification tasks simultaneously."
+    },
+    {
+      "question": "What explainability technique is proposed in the heterogeneous GNN paper?",
+      "ground_truth": "A GNN-based explainability method to identify important nodes for sparse measurements."
+    },
+    {
+      "question": "What practical deployment challenges are considered in the heterogeneous GNN study?",
+      "ground_truth": "Measurement error, topology changes, sparse measurements, variable fault resistance, and limited datasets."
+    },
+    {
+      "question": "Which fault types are considered by the heterogeneous GNN?",
+      "ground_truth": "LG, LL, LLG, LLL, and LLLG faults."
+    },
+    {
+      "question": "What is the objective of the MARL load restoration framework?",
+      "ground_truth": "To coordinate distributed energy resources, load pickup, and network reconfiguration after outages."
+    },
+    {
+      "question": "What are the two types of agents proposed in the MARL framework?",
+      "ground_truth": "Critical Load Restoration agents and Coordination agents."
+    },
+    {
+      "question": "What is the responsibility of Critical Load Restoration agents?",
+      "ground_truth": "They dispatch DERs and restore loads within each cell."
+    },
+    {
+      "question": "What is the responsibility of Coordination agents?",
+      "ground_truth": "They coordinate cells by controlling clustering, switch operations, and power exchange."
+    },
+    {
+      "question": "Why is the distribution system divided into cells in the MARL framework?",
+      "ground_truth": "To enable islanded operation and coordinated recovery after outages."
+    },
+    {
+      "question": "What optimization challenges motivate using reinforcement learning instead of OPF?",
+      "ground_truth": "Optimal power flow is non-convex, computationally expensive, and requires detailed system models."
+    },
+    {
+      "question": "What distributed energy resources are considered in the MARL paper?",
+      "ground_truth": "Photovoltaics, mobile batteries, and diesel generators."
+    },
+    {
+      "question": "What does the COR agent decide during restoration?",
+      "ground_truth": "Switch operations, cell clustering, and power exchange among connected cells."
+    },
+    {
+      "question": "Why is reinforcement learning suitable for post-outage restoration?",
+      "ground_truth": "After training, it enables near real-time decision making."
+    },
+    {
+      "question": "Which real-world feeder is used to validate the MARL framework?",
+      "ground_truth": "A real distribution feeder in Western Colorado."
+    },
+    {
+      "question": "What resilience concept motivates the MARL approach?",
+      "ground_truth": "The ability of the distribution system to withstand disturbances and recover after outages."
+    },
+    {
+      "question": "What is the purpose of cell clustering in the MARL framework?",
+      "ground_truth": "To improve system-level load restoration by coordinating neighboring cells."
+    },
+    {
+      "question": "What types of control decisions are coordinated during restoration?",
+      "ground_truth": "DER dispatch, load pickup, switch operations, and network reconfiguration."
+    },
+    {
+      "question": "Why are distributed energy resources important during outage restoration?",
+      "ground_truth": "They provide emergency power that supports critical load restoration."
+    },
+    {
+      "question": "What advantage does the proposed MARL framework have over centralized control?",
+      "ground_truth": "It is more resilient to limited communications and can operate using decentralized agents."
+    }
+  ]
