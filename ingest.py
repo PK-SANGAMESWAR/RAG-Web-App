@@ -39,9 +39,20 @@ def get_collection():
     return _chroma_client.get_or_create_collection(CHROMA_COLLECTION_NAME)
 
 
+def delete_source(source_name: str) -> None:
+    """Drop every chunk previously ingested from this source filename."""
+    get_collection().delete(where={"source": source_name})
+
+
 def ingest_file(file_path: str, source_name: str) -> int:
     """Chunk, embed, and store one document. Returns number of chunks added."""
-    text = load_pdf_text(file_path) if file_path.lower().endswith(".pdf") else open(file_path).read()
+    if file_path.lower().endswith(".pdf"):
+        text = load_pdf_text(file_path)
+    else:
+        # Explicit utf-8: the default locale encoding is cp1252 on Windows,
+        # which blows up on ordinary characters in uploaded .txt/.md files.
+        with open(file_path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
     chunks = chunk(text)
     if not chunks:
         return 0
